@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>宮本武蔵・おでん五輪書</title>
+<meta name="description" content="宮本武蔵におでんを投げて食べさせ、二天一流・出汁の奥義を開眼させるおでん給餌ゲーム（スローモーション速度スライダー付き）。" />
+<meta property="og:title" content="宮本武蔵・おでん五輪書" />
+<meta property="og:description" content="宮本武蔵におでんを投げて食べさせ、二天一流・出汁の奥義を開眼させるおでん給餌ゲーム（スローモーション速度スライダー付き）。" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-canvas: #1c1917;
+    --bg-header: rgba(12, 10, 9, 0.72);
+    --bg-surface: #292524;
+    --bg-surface-deep: #181512;
+    --border-subtle: #44403c;
+    --border-amber: #78350f;
+    --text-main: #f5f5f4;
+    --text-muted: #a8a29e;
+    --amber-300: #fcd34d;
+    --amber-400: #fbbf24;
+    --amber-200: #fde68a;
+    --blue-300: #93c5fd;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --blue-900: #0f172a;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "MS PMincho", Georgia, serif;
+    min-height: 100vh;
+    user-select: none;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  .mono-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-header {
+    border-bottom: 1px solid #292524;
+    background: var(--bg-header);
+  }
+
+  .header-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--amber-400);
+    text-shadow: 2px 2px 4px #000;
+    white-space: nowrap;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+
+  .btn-icon:hover {
+    border-color: var(--amber-400);
+    color: var(--amber-300);
+  }
+
+  .btn-icon:focus-visible,
+  .btn-ghost:focus-visible,
+  .oden-item:focus-visible,
+  .btn-restart:focus-visible {
+    outline: 2px solid var(--amber-400);
+    outline-offset: 2px;
+  }
+
+  .main-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px 16px 124px;
+  }
+
+  .game-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-amber);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  .meter-container {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .meter-label {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: #d6d3d1;
+  }
+
+  .meter-label strong {
+    color: var(--amber-200);
+  }
+
+  .meter-bg {
+    width: 100%;
+    height: 16px;
+    background: #0c0a09;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #57534e;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .score-box {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 16px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .score-box-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .score-box-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--amber-200);
+  }
+
+  .score-box-value strong {
+    font-size: 1.35rem;
+    color: var(--amber-300);
+  }
+
+  .musashi-stage {
+    position: relative;
+    width: 100%;
+    min-height: 310px;
+    background: radial-gradient(circle at center, #44403c 0%, #1c1917 100%);
+    border: 2px solid #57534e;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 24px 16px 0;
+    overflow: hidden;
+    box-shadow: inset 0 0 32px #000;
+  }
+
+  .speed-lines {
+    position: absolute;
+    inset: -30%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      transparent 0deg 8deg,
+      rgba(255, 255, 255, 0.08) 8deg 10deg
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .musashi-stage.excited .speed-lines {
+    opacity: 1;
+    animation: spin 12s linear infinite;
+  }
+
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+
+  .speech-bubble {
+    position: relative;
+    z-index: 5;
+    background: #fafaf9;
+    color: #1c1917;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.96rem;
+    line-height: 1.45;
+    max-width: 420px;
+    margin-bottom: 8px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    border: 2px solid #1c1917;
+    text-align: center;
+  }
+
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 10px 10px 0 0;
+    border-style: solid;
+    border-color: #fafaf9 transparent transparent transparent;
+  }
+
+  #musashi-svg {
+    width: 215px;
+    height: 215px;
+    z-index: 2;
+    transition: transform 0.2s;
+  }
+
+  .shake {
+    animation: shakeAnim 0.4s ease-in-out;
+  }
+
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    20% { transform: translateX(-8px) rotate(-3deg); }
+    40% { transform: translateX(8px) rotate(3deg); }
+    60% { transform: translateX(-5px) rotate(-2deg); }
+    80% { transform: translateX(5px) rotate(2deg); }
+  }
+
+  .oden-pot-area {
+    background: var(--bg-surface);
+    border: 2px solid #92400e;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+  }
+
+  .pot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: #d6d3d1;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #d6d3d1;
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .btn-ghost:hover {
+    background: #44403c;
+    color: var(--amber-300);
+  }
+
+  .oden-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+    padding: 14px;
+    border-radius: 12px;
+    border: 4px solid #451a03;
+    box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (min-width: 520px) {
+    .oden-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .oden-item {
+    background: rgba(255, 255, 255, 0.11);
+    border: 2px solid rgba(253, 230, 138, 0.3);
+    border-radius: 10px;
+    padding: 12px 8px;
+    min-height: 96px;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, background-color 0.15s, border-color 0.15s;
+  }
+
+  .oden-item:hover:not(:disabled) {
+    transform: translateY(-4px) scale(1.02);
+    background: rgba(255, 255, 255, 0.21);
+    border-color: var(--amber-400);
+  }
+
+  .oden-item:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .oden-item:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .oden-emoji {
+    font-size: 2.2rem;
+    line-height: 1;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+  }
+
+  .oden-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fef3c7;
+    margin-top: 6px;
+  }
+
+  .oden-sub {
+    font-size: 0.72rem;
+    color: rgba(254, 243, 199, 0.82);
+    margin-top: 2px;
+  }
+
+  .flying-oden {
+    position: fixed;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    font-size: 3rem;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 100;
+    will-change: transform, opacity;
+  }
+
+  .flying-oden.slowmo {
+    filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.85));
+  }
+
+  /* 画面左下：青いスローモーション速度スライダー */
+  .speed-control-panel {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 150;
+    width: 236px;
+    max-width: calc(100vw - 32px);
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid var(--blue-500);
+    border-radius: 12px;
+    padding: 10px 14px 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(37, 99, 235, 0.28);
+  }
+
+  .speed-control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .speed-control-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #dbeafe;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .speed-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--blue-400);
+    box-shadow: 0 0 8px var(--blue-400);
+    flex-shrink: 0;
+  }
+
+  .speed-readout {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--blue-300);
+    background: rgba(30, 58, 138, 0.55);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    border-radius: 6px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+
+  .speed-slider {
+    --slider-pct: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--blue-500) 0%,
+      var(--blue-400) var(--slider-pct),
+      #1e293b var(--slider-pct),
+      #1e293b 100%
+    );
+    border: 1px solid #334155;
+    outline: none;
+    cursor: pointer;
+    display: block;
+  }
+
+  .speed-slider:focus-visible {
+    outline: 2px solid var(--blue-400);
+    outline-offset: 3px;
+  }
+
+  .speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--blue-400);
+    border: 2px solid #eff6ff;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+
+  .speed-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    background: var(--blue-300);
+  }
+
+  .speed-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--blue-400);
+    border: 2px solid #eff6ff;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+
+  .speed-slider::-moz-range-thumb:hover {
+    transform: scale(1.12);
+    background: var(--blue-300);
+  }
+
+  .speed-presets {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    gap: 4px;
+  }
+
+  .speed-preset-btn {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #bfdbfe;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 0.68rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+
+  .speed-preset-btn:hover {
+    background: rgba(37, 99, 235, 0.45);
+    border-color: var(--blue-400);
+    color: #ffffff;
+  }
+
+  .speed-preset-btn.active {
+    background: var(--blue-600);
+    border-color: var(--blue-300);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .speed-preset-btn:focus-visible {
+    outline: 2px solid var(--blue-400);
+    outline-offset: 1px;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .modal.active {
+    display: flex;
+    animation: fadeIn 0.35s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    background: var(--bg-surface);
+    border: 2px solid var(--amber-400);
+    border-radius: 16px;
+    padding: 30px 24px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 0 42px rgba(251, 191, 36, 0.35);
+  }
+
+  .modal-card h2 {
+    color: var(--amber-400);
+    font-size: 1.65rem;
+    margin: 0;
+    letter-spacing: 0.1em;
+  }
+
+  .modal-quote {
+    margin: 18px 0 0;
+    line-height: 1.7;
+    font-size: 1rem;
+    color: var(--text-main);
+  }
+
+  .modal-stats {
+    margin: 18px 0 0;
+    font-size: 0.9rem;
+    color: var(--amber-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .btn-restart {
+    background: #d97706;
+    color: #fff;
+    border: none;
+    min-height: 44px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+    box-shadow: 0 4px 0 #92400e;
+    transition: background-color 0.15s, transform 0.15s;
+  }
+
+  .btn-restart:hover {
+    background: #f59e0b;
+  }
+
+  .btn-restart:active {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .musashi-stage.excited .speed-lines,
+    .shake {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <h1 class="brand-title">宮本武蔵・おでん五輪書</h1>
+    <button type="button" class="btn-icon" id="sound-toggle" aria-pressed="true">
+      <span id="sound-label">サウンド</span>
+    </button>
+  </div>
+</header>
+
+<main class="main-container">
+  <section class="game-column">
+    <div class="status-bar">
+      <div class="meter-container">
+        <div class="meter-label">
+          <span>心境（満腹・開眼度）</span>
+          <strong id="mood-text">仏頂面（無念無想）</strong>
+        </div>
+        <div class="meter-bg" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="meter-bar" aria-label="満腹・開眼度">
+          <div class="meter-fill" id="meter-fill"></div>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score-box-label">食した数</div>
+        <div class="score-box-value"><strong id="eat-count" class="mono-num">0</strong> 串</div>
+      </div>
+    </div>
+
+    <div class="musashi-stage" id="musashi-stage">
+      <div class="speed-lines" aria-hidden="true"></div>
+      <div class="speech-bubble" id="speech-bubble" aria-live="polite">……拙者に食わせる気か。</div>
+
+      <svg id="musashi-svg" viewBox="0 0 200 200" aria-label="宮本武蔵のイラスト">
+        <path d="M40,80 Q20,120 35,170 Q60,150 65,175 Q100,160 135,175 Q140,150 165,170 Q180,120 160,80 Z" fill="#1c1917" />
+        <path d="M45,155 L155,155 L175,200 L25,200 Z" fill="#3f3f46" />
+        <path d="M75,155 L100,190 L125,155" fill="none" stroke="#18181b" stroke-width="6" />
+        <rect x="85" y="135" width="30" height="25" fill="#d6a374" />
+        <path d="M60,65 C60,125 75,148 100,148 C125,148 140,125 140,65 C140,35 60,35 60,65 Z" fill="#e5b587" />
+        <rect x="58" y="55" width="84" height="12" rx="3" fill="#f5f5f4" />
+        <path d="M140,58 L165,45 L158,65 L140,64 Z" fill="#e7e5e4" />
+        <path d="M58,55 Q70,85 75,62 Q85,95 95,62 Q105,88 115,62 Q128,90 142,55 C140,30 60,30 58,55 Z" fill="#1c1917" />
+
+        <g id="eyebrows">
+          <path d="M68,80 L92,88" stroke="#1c1917" stroke-width="5" stroke-linecap="round" />
+          <path d="M132,80 L108,88" stroke="#1c1917" stroke-width="5" stroke-linecap="round" />
+        </g>
+
+        <g id="eyes">
+          <ellipse cx="80" cy="94" rx="8" ry="4" fill="#fff" />
+          <circle cx="80" cy="94" r="3.5" fill="#1c1917" />
+          <line x1="68" y1="90" x2="92" y2="92" stroke="#1c1917" stroke-width="3" />
+
+          <ellipse cx="120" cy="94" rx="8" ry="4" fill="#fff" />
+          <circle cx="120" cy="94" r="3.5" fill="#1c1917" />
+          <line x1="132" y1="90" x2="108" y2="92" stroke="#1c1917" stroke-width="3" />
+        </g>
+
+        <g id="blush" opacity="0">
+          <ellipse cx="72" cy="108" rx="9" ry="5" fill="#ef4444" opacity="0.5" />
+          <ellipse cx="128" cy="108" rx="9" ry="5" fill="#ef4444" opacity="0.5" />
+        </g>
+
+        <path d="M100,92 L97,110 L103,110" fill="none" stroke="#b07d52" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M84,121 Q100,116 116,121" fill="none" stroke="#292524" stroke-width="3" stroke-linecap="round" />
+        <path d="M92,138 L108,138" stroke="#292524" stroke-width="3" stroke-linecap="round" />
+
+        <g id="mouth">
+          <path d="M88,128 Q100,122 112,128" fill="none" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="oden-pot-area">
+      <div class="pot-header">
+        <span>鍋の具材を選んで武蔵の口へ運べ</span>
+        <button type="button" class="btn-ghost" id="btn-reset-top">鍋を仕切り直す</button>
+      </div>
+      <div class="oden-grid" id="oden-grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 画面左下：おでん投げの青い速度スライダー（スローモーション） -->
+<aside class="speed-control-panel" aria-label="おでん投擲速度調整">
+  <div class="speed-control-header">
+    <label class="speed-control-title" for="throw-speed-slider">
+      <span class="speed-dot" aria-hidden="true"></span>
+      <span>おでん投擲速度</span>
+    </label>
+    <span class="speed-readout mono-num" id="speed-readout">1.00× 通常</span>
+  </div>
+  <input
+    type="range"
+    id="throw-speed-slider"
+    class="speed-slider"
+    min="0.1"
+    max="1.0"
+    step="0.05"
+    value="1.0"
+    aria-label="おでん投げ速度（スローモーション）"
+  />
+  <div class="speed-presets">
+    <button type="button" class="speed-preset-btn mono-num" data-speed="0.1">0.1× 極遅</button>
+    <button type="button" class="speed-preset-btn mono-num" data-speed="0.4">0.4× スロー</button>
+    <button type="button" class="speed-preset-btn mono-num active" data-speed="1.0">1.0× 通常</button>
+  </div>
+</aside>
+
+<div class="modal" id="clear-modal" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+  <div class="modal-card">
+    <h2 id="clear-modal-title">🍢 おでん開眼 🍢</h2>
+    <p class="modal-quote" id="clear-message"></p>
+    <div class="modal-stats">
+      <span>完食数 <strong id="final-count" class="mono-num">0</strong> 串</span>
+      <span aria-hidden="true">·</span>
+      <span>聴いた口上 <strong id="final-heard" class="mono-num">0</strong> / <span id="final-total" class="mono-num">36</span></span>
+    </div>
+    <button type="button" class="btn-restart" id="btn-restart">もう一度食べさせる</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const INITIAL_LINES = [
+      '……拙者に食わせる気か。ならば、出汁の間合いを見せてみよ。',
+      'む……この湯気、ただの屋台ではないな。構えて参れ。',
+      '空腹もまた兵法のうち……だが、まずはその鍋の覚悟を問う。',
+      '二天一流に二の膳なし。最初の一串に魂を込めよ。'
+    ];
+
+    const RESET_LINES = [
+      '……また拙者に食わせる気か。千日の稽古を鍛とし、万日の煮込みを錬とするか。',
+      '二度目の立ち合い……よかろう。今度こそ底の底まで味わってくれよう。',
+      '腹は満ちても、道の探究に終わりなし。さあ、次の鍋を構えよ。',
+      '木刀を箸に持ち替えたまで。拙者の眼、誤魔化せると思うなよ。'
+    ];
+
+    const CLEAR_LINES = [
+      '「……見事なり。二天一流の奥義、この出汁の深みにあり……！」',
+      '「鍋の底を見極めてこそ、真の兵法者。今宵の一串、一生の修行に勝るわ。」',
+      '「地の出汁、水の具材、火の煮込み、風の香り、空の胃袋……五輪書、ここに極まれり。」',
+      '「剣を振るうばかりが道にあらず。熱きおでんに向き合う心、まさに不動心なり。」'
+    ];
+
+    const odenMenu = [
+      {
+        id: 'daikon',
+        name: '大根',
+        emoji: '🍢',
+        points: 15,
+        hot: false,
+        volume: '水の巻',
+        comments: [
+          '……ふん。出汁が染みておるな。まさに「水の巻」のごとき澄んだ味わい。',
+          '芯まで柔らかながら崩れぬ構え……千日の煮込みの賜物よな。',
+          '面取りされた角の丸み、無用の力を抜いた自然体の極みなり。',
+          '噛めば溢れる滋味……我、事において後悔せず、とはこの大根のことか。'
+        ]
+      },
+      {
+        id: 'tamago',
+        name: '玉子',
+        emoji: '🥚',
+        points: 15,
+        hot: false,
+        volume: '地の巻',
+        comments: [
+          '黄身のコク……悪くない剣筋だ。内に秘めたる気迫を感じるぞ。',
+          '丸き姿に隙なし。攻めて良し、守って良しの「地の巻」の理よ。',
+          '白身の弾力と黄身の重厚……これぞ大小二刀、陰陽の調和なり。',
+          '鍋の主役を張る器量……巌流島の朝霧に浮かぶ日の出のごとき黄金色よ。'
+        ]
+      },
+      {
+        id: 'konnyaku',
+        name: 'こんにゃく',
+        emoji: '🔺',
+        points: 10,
+        hot: false,
+        volume: '風の巻',
+        comments: [
+          'この弾力、柳に風のごとし……！ いかなる太刀も受け流すか。',
+          '掴みどころなき身のこなし……「風の巻」に通ずる無形の構えよな。',
+          '歯応えあれど執着なし。これぞ「独行道」に通じる潔さよ。',
+          '黒き肌に隠し包丁の跡……見えぬ工夫こそ兵法の要と知れ。'
+        ]
+      },
+      {
+        id: 'chikuwa',
+        name: 'ちくわ',
+        emoji: '🥖',
+        points: 12,
+        hot: false,
+        volume: '空の巻',
+        comments: [
+          '穴の向こうに勝機が見えた気がする。見通す眼、曇りなし。',
+          '中を空にしてこそ響くものがある……「空の巻」の教えそのものよ。',
+          '焼き目の香ばしさ、まるで船上にて削りし櫂の木刀の手触りなり。',
+          '竹を模したる直き姿……折れず撓まず、真っ直ぐに旨味を貫くか。'
+        ]
+      },
+      {
+        id: 'hanpen',
+        name: '熱々はんぺん',
+        emoji: '☁️',
+        points: 20,
+        hot: true,
+        volume: '火の巻',
+        comments: [
+          'ハフッ！！ 柔よく剛を制す旨さ……！ 湯気の気迫に押されたわ！',
+          'ふぉっ、熱ッ！！ 綿雲を斬るがごとく手応えなくして舌を焼くとは……！',
+          'ふわっと消える口溶け……「火の巻」の電光石火、見事に受け止めたり！',
+          'アツッ……！ 軽き身なりで油断を誘うとは、兵法の上級者よな！'
+        ]
+      },
+      {
+        id: 'gyusuji',
+        name: '辛子たっぷり牛すじ',
+        emoji: '🥩',
+        points: 25,
+        hot: true,
+        volume: '火の巻',
+        comments: [
+          'ぐぬっ……！ 鼻に抜ける鋭き一太刀！！ この辛さ、小次郎の燕返しか！',
+          'むおおっ！！ 筋の噛み応えと辛子の雷撃……これぞ実戦の熾烈さよ！',
+          '涙が滲むわ……！ だが、この痛みすら己を研ぐ砥石と心得たり！',
+          'くっ、辛子が脳天を貫く……！ だが旨味の余韻が太刀筋を離さぬ！'
+        ]
+      }
+    ];
+
+    const TOTAL_DIALOGUES =
+      INITIAL_LINES.length +
+      RESET_LINES.length +
+      CLEAR_LINES.length +
+      odenMenu.reduce((sum, item) => sum + item.comments.length, 0);
+
+    const STORAGE_KEY = 'musashi_oden_heard_lines_v1';
+    const BASE_THROW_DURATION_MS = 680;
+
+    let satisfaction = 0;
+    let eatCount = 0;
+    let isAnimating = false;
+    let soundEnabled = true;
+    let throwSpeed = 1.0;
+    let audioCtx = null;
+    let lastInitialOrReset = '';
+    let lastClearQuote = '';
+    let activeFlightRaf = null;
+    const lastCommentByItem = {};
+    const pendingTimers = [];
+    const heardSet = loadHeardLines();
+
+    const gridEl = document.getElementById('oden-grid');
+    const meterFill = document.getElementById('meter-fill');
+    const meterBar = document.getElementById('meter-bar');
+    const moodText = document.getElementById('mood-text');
+    const eatCountEl = document.getElementById('eat-count');
+    const speechBubble = document.getElementById('speech-bubble');
+    const musashiSvg = document.getElementById('musashi-svg');
+    const musashiStage = document.getElementById('musashi-stage');
+    const clearModal = document.getElementById('clear-modal');
+    const clearMessageEl = document.getElementById('clear-message');
+    const finalCountEl = document.getElementById('final-count');
+    const finalHeardEl = document.getElementById('final-heard');
+    const finalTotalEl = document.getElementById('final-total');
+    const soundToggleBtn = document.getElementById('sound-toggle');
+    const soundLabelEl = document.getElementById('sound-label');
+    const speedSlider = document.getElementById('throw-speed-slider');
+    const speedReadout = document.getElementById('speed-readout');
+    const presetButtons = document.querySelectorAll('.speed-preset-btn');
+
+    finalTotalEl.textContent = String(TOTAL_DIALOGUES);
+
+    function loadHeardLines() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveHeardLine(line) {
+      if (heardSet.has(line)) return;
+      heardSet.add(line);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(heardSet)));
+      } catch {
+        // Ignore storage errors
+      }
+      updateHeardCounters();
+    }
+
+    function updateHeardCounters() {
+      finalHeardEl.textContent = String(heardSet.size);
+    }
+
+    function updateThrowSpeed(newSpeed) {
+      const clamped = Math.min(1.0, Math.max(0.1, Math.round(newSpeed * 20) / 20));
+      throwSpeed = clamped;
+      speedSlider.value = String(clamped);
+
+      const pct = ((clamped - 0.1) / (1.0 - 0.1)) * 100;
+      speedSlider.style.setProperty('--slider-pct', `${pct}%`);
+
+      let modeLabel = '通常';
+      if (clamped <= 0.25) {
+        modeLabel = '極スロー';
+      } else if (clamped < 1.0) {
+        modeLabel = 'スロー';
+      }
+      speedReadout.textContent = `${clamped.toFixed(2)}× ${modeLabel}`;
+
+      presetButtons.forEach((btn) => {
+        const presetVal = parseFloat(btn.dataset.speed || '1');
+        btn.classList.toggle('active', Math.abs(presetVal - clamped) < 0.01);
+      });
+    }
+
+    function pickLine(candidates, lastLine) {
+      const unheard = candidates.filter((line) => !heardSet.has(line) && line !== lastLine);
+      const pool = unheard.length > 0 ? unheard : candidates.filter((line) => line !== lastLine);
+      const finalPool = pool.length > 0 ? pool : candidates;
+      return finalPool[Math.floor(Math.random() * finalPool.length)];
+    }
+
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playThrowSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const durationScale = 2 / Math.max(0.3, throwSpeed);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180 * Math.max(0.55, throwSpeed), now);
+      osc.frequency.exponentialRampToValueAtTime(420 * Math.max(0.65, throwSpeed), now + 0.08 * durationScale);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11 * durationScale);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12 * durationScale);
+    }
+
+    function playEatSound(isHot) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const thud = ctx.createOscillator();
+      const thudGain = ctx.createGain();
+      thud.type = 'sine';
+      thud.frequency.setValueAtTime(isHot ? 190 : 140, now);
+      thud.frequency.exponentialRampToValueAtTime(58, now + 0.16);
+      thudGain.gain.setValueAtTime(0.16, now);
+      thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      thud.connect(thudGain);
+      thudGain.connect(ctx.destination);
+      thud.start(now);
+      thud.stop(now + 0.19);
+
+      if (isHot) {
+        const accent = ctx.createOscillator();
+        const accentGain = ctx.createGain();
+        accent.type = 'sawtooth';
+        accent.frequency.setValueAtTime(640, now + 0.03);
+        accent.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+        accentGain.gain.setValueAtTime(0.045, now + 0.03);
+        accentGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        accent.connect(accentGain);
+        accentGain.connect(ctx.destination);
+        accent.start(now + 0.03);
+        accent.stop(now + 0.18);
+      }
+    }
+
+    function playEnlightenmentSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [220, 329.63, 440, 659.25].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+        gain.gain.setValueAtTime(0.08 / (idx + 1), now + idx * 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.04);
+        osc.stop(now + 1.45);
+      });
+    }
+
+    function setButtonsDisabled(disabled) {
+      const buttons = gridEl.querySelectorAll('.oden-item');
+      buttons.forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    }
+
+    function initPot() {
+      gridEl.innerHTML = '';
+      odenMenu.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'oden-item';
+        btn.innerHTML = `
+          <span class="oden-emoji" aria-hidden="true">${item.emoji}</span>
+          <span class="oden-name">${item.name}</span>
+          <span class="oden-sub">${item.volume} · +${item.points}</span>
+        `;
+        btn.addEventListener('click', (e) => feedMusashi(item, e.currentTarget));
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function completeFeed(item, flyer) {
+      flyer.remove();
+      activeFlightRaf = null;
+      eatCount++;
+      satisfaction = Math.min(100, satisfaction + item.points);
+      eatCountEl.textContent = String(eatCount);
+      meterFill.style.width = `${satisfaction}%`;
+      meterBar.setAttribute('aria-valuenow', String(satisfaction));
+
+      musashiSvg.classList.remove('shake');
+      void musashiSvg.offsetWidth;
+      musashiSvg.classList.add('shake');
+
+      const line = pickLine(item.comments, lastCommentByItem[item.id]);
+      lastCommentByItem[item.id] = line;
+      saveHeardLine(line);
+      speechBubble.textContent = line;
+
+      updateExpression(item.hot);
+      playEatSound(item.hot);
+
+      isAnimating = false;
+      setButtonsDisabled(satisfaction >= 100);
+
+      if (satisfaction >= 100) {
+        const modalTimer = window.setTimeout(showClearModal, 850);
+        pendingTimers.push(modalTimer);
+      }
+    }
+
+    function feedMusashi(item, element) {
+      if (isAnimating || satisfaction >= 100) return;
+      isAnimating = true;
+      setButtonsDisabled(true);
+      playThrowSound();
+
+      const emojiEl = element.querySelector('.oden-emoji');
+      const startRect = (emojiEl || element).getBoundingClientRect();
+      const targetRect = musashiSvg.getBoundingClientRect();
+
+      setMouth('open');
+      const mouthEl = document.querySelector('#mouth ellipse') || document.getElementById('mouth');
+      const mouthRect = mouthEl ? mouthEl.getBoundingClientRect() : null;
+
+      const startX = startRect.left + startRect.width / 2;
+      const startY = startRect.top + startRect.height / 2;
+      const endX = (mouthRect && mouthRect.width > 0)
+        ? mouthRect.left + mouthRect.width / 2
+        : targetRect.left + targetRect.width * 0.5;
+      const endY = (mouthRect && mouthRect.height > 0)
+        ? mouthRect.top + mouthRect.height / 2
+        : targetRect.top + targetRect.height * 0.64;
+
+      const flyer = document.createElement('div');
+      flyer.className = 'flying-oden';
+      flyer.setAttribute('aria-hidden', 'true');
+      flyer.textContent = item.emoji;
+      flyer.style.transform = `translate3d(${startX}px, ${startY}px, 0) translate(-50%, -50%) scale(1) rotate(0deg)`;
+      flyer.style.opacity = '1';
+      document.body.appendChild(flyer);
+
+      let progress = 0;
+      let lastTime = performance.now();
+
+      function stepFlight(now) {
+        const dt = Math.min(50, Math.max(0, now - lastTime));
+        lastTime = now;
+
+        progress = Math.min(1, progress + (dt / BASE_THROW_DURATION_MS) * throwSpeed);
+
+        // 放物線軌道と回転（スローモーション時は速度に応じてリアルタイムに減速・加速）
+        const eased = 1 - Math.pow(1 - progress, 2.2);
+        const arcLift = Math.sin(progress * Math.PI) * 38;
+        const currentX = startX + (endX - startX) * eased;
+        const currentY = startY + (endY - startY) * eased - arcLift;
+        const scale = 1 - 0.65 * eased;
+        const angle = 360 * progress;
+        const opacity = progress > 0.78 ? 1 - ((progress - 0.78) / 0.22) * 0.8 : 1;
+
+        flyer.classList.toggle('slowmo', throwSpeed < 0.9);
+        flyer.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%) scale(${scale}) rotate(${angle}deg)`;
+        flyer.style.opacity = String(opacity);
+
+        if (progress < 1) {
+          activeFlightRaf = window.requestAnimationFrame(stepFlight);
+        } else {
+          completeFeed(item, flyer);
+        }
+      }
+
+      activeFlightRaf = window.requestAnimationFrame(stepFlight);
+    }
+
+    function updateExpression(isHot) {
+      const eyebrows = document.getElementById('eyebrows');
+      const eyes = document.getElementById('eyes');
+      const blush = document.getElementById('blush');
+
+      if (satisfaction >= 100) {
+        moodText.textContent = '開眼（おでん五輪書）';
+      } else if (satisfaction < 35) {
+        moodText.textContent = '仏頂面（警戒中）';
+      } else if (satisfaction < 70) {
+        moodText.textContent = '心がほぐれ始めた';
+      } else {
+        moodText.textContent = '恍惚（出汁の極意）';
+      }
+
+      if (isHot) {
+        eyebrows.innerHTML = `
+          <path d="M68,88 L92,78" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
+          <path d="M132,88 L108,78" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
+        `;
+        eyes.innerHTML = `
+          <path d="M72,90 L86,95 L72,100" fill="none" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M128,90 L114,95 L128,100" fill="none" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+        `;
+        setMouth('hot');
+        blush.setAttribute('opacity', '0.9');
+        if (satisfaction >= 70) musashiStage.classList.add('excited');
+        return;
+      }
+
+      if (satisfaction < 35) {
+        blush.setAttribute('opacity', '0');
+        setMouth('frown');
+      } else if (satisfaction < 70) {
+        blush.setAttribute('opacity', '0.4');
+        eyebrows.innerHTML = `
+          <path d="M68,82 L92,85" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M132,82 L108,85" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
+        `;
+        eyes.innerHTML = `
+          <ellipse cx="80" cy="94" rx="8" ry="6" fill="#fff"/>
+          <circle cx="80" cy="94" r="4" fill="#1c1917"/>
+          <ellipse cx="120" cy="94" rx="8" ry="6" fill="#fff"/>
+          <circle cx="120" cy="94" r="4" fill="#1c1917"/>
+        `;
+        setMouth('flat');
+      } else {
+        musashiStage.classList.add('excited');
+        blush.setAttribute('opacity', '0.85');
+        eyebrows.innerHTML = `
+          <path d="M68,84 Q80,78 92,84" fill="none" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M108,84 Q120,78 132,84" fill="none" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
+        `;
+        eyes.innerHTML = `
+          <path d="M72,96 Q80,87 88,96" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>
+          <path d="M112,96 Q120,87 128,96" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>
+        `;
+        setMouth('smile');
+      }
+    }
+
+    function setMouth(type) {
+      const mouth = document.getElementById('mouth');
+      if (type === 'open') {
+        mouth.innerHTML = `<ellipse cx="100" cy="128" rx="10" ry="9" fill="#7f1d1d" stroke="#1c1917" stroke-width="2.5"/>`;
+      } else if (type === 'hot') {
+        mouth.innerHTML = `<path d="M90,128 Q100,122 110,128 Q105,136 95,136 Z" fill="#991b1b" stroke="#1c1917" stroke-width="2.5"/>`;
+      } else if (type === 'flat') {
+        mouth.innerHTML = `<line x1="88" y1="127" x2="112" y2="127" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else if (type === 'smile') {
+        mouth.innerHTML = `<path d="M86,124 Q100,138 114,124 Z" fill="#991b1b" stroke="#1c1917" stroke-width="2.5"/>`;
+      } else {
+        mouth.innerHTML = `<path d="M88,128 Q100,122 112,128" fill="none" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>`;
+      }
+    }
+
+    function showClearModal() {
+      const clearLine = pickLine(CLEAR_LINES, lastClearQuote);
+      lastClearQuote = clearLine;
+      saveHeardLine(clearLine);
+      clearMessageEl.textContent = clearLine;
+      finalCountEl.textContent = String(eatCount);
+      updateHeardCounters();
+      playEnlightenmentSound();
+      clearModal.classList.add('active');
+    }
+
+    function resetGame() {
+      while (pendingTimers.length > 0) {
+        window.clearTimeout(pendingTimers.pop());
+      }
+      if (activeFlightRaf !== null) {
+        window.cancelAnimationFrame(activeFlightRaf);
+        activeFlightRaf = null;
+      }
+      document.querySelectorAll('.flying-oden').forEach((el) => el.remove());
+
+      satisfaction = 0;
+      eatCount = 0;
+      isAnimating = false;
+      setButtonsDisabled(false);
+      meterFill.style.width = '0%';
+      meterBar.setAttribute('aria-valuenow', '0');
+      eatCountEl.textContent = '0';
+      moodText.textContent = '仏頂面（無念無想）';
+
+      const resetLine = pickLine(RESET_LINES, lastInitialOrReset);
+      lastInitialOrReset = resetLine;
+      saveHeardLine(resetLine);
+      speechBubble.textContent = resetLine;
+
+      musashiStage.classList.remove('excited');
+      clearModal.classList.remove('active');
+
+      document.getElementById('eyebrows').innerHTML = `
+        <path d="M68,80 L92,88" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
+        <path d="M132,80 L108,88" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
+      `;
+      document.getElementById('eyes').innerHTML = `
+        <ellipse cx="80" cy="94" rx="8" ry="4" fill="#fff"/>
+        <circle cx="80" cy="94" r="3.5" fill="#1c1917"/>
+        <line x1="68" y1="90" x2="92" y2="92" stroke="#1c1917" stroke-width="3"/>
+        <ellipse cx="120" cy="94" rx="8" ry="4" fill="#fff"/>
+        <circle cx="120" cy="94" r="3.5" fill="#1c1917"/>
+        <line x1="132" y1="90" x2="108" y2="92" stroke="#1c1917" stroke-width="3"/>
+      `;
+      document.getElementById('blush').setAttribute('opacity', '0');
+      setMouth('frown');
+    }
+
+    speedSlider.addEventListener('input', (e) => {
+      updateThrowSpeed(parseFloat(e.target.value));
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        updateThrowSpeed(parseFloat(btn.dataset.speed || '1'));
+      });
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+      soundLabelEl.textContent = soundEnabled ? '音声あり' : '消音';
+    });
+
+    document.getElementById('btn-reset-top').addEventListener('click', resetGame);
+    document.getElementById('btn-restart').addEventListener('click', resetGame);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && clearModal.classList.contains('active')) {
+        resetGame();
+      }
+    });
+
+    // Initialize game
+    updateThrowSpeed(1.0);
+    const firstLine = pickLine(INITIAL_LINES, '');
+    lastInitialOrReset = firstLine;
+    saveHeardLine(firstLine);
+    speechBubble.textContent = firstLine;
+    updateHeardCounters();
+    initPot();
+  })();
+</script>
+
+</body>
+</html>
