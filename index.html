@@ -1358,7 +1358,7 @@
     soundToggleBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
-      soundLabelEl.textContent = soundEnabled ? '音声あり' : '消音';
+      soundLabelEl.textContent = soundEnabled ? 'サウンド' : '消音';
     });
 
     document.getElementById('btn-reset-top').addEventListener('click', resetGame);
